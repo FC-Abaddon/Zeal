@@ -2,8 +2,52 @@
 
 Summarizes notable changes to Zeal
 
+## [1.5.2] - 2026/11/25
 
-## [1.5.0 - alpha0] - 2026/11/05
+### New features
+
+* Updated Target of Target (`/assistbar`)
+  - Modified the assist_target (`/assistbar`) code to snoop on
+    outgoing packets to more reliably track the state of OP_Assist
+    request and responses
+  - Improved the deferral of manual requests so they reliably occur
+    and suffer only negligible delay due to an auto-refresh collision
+  - Added support for passive tracking of animation packet info to
+    supplement the damage packet tracking
+  - Added support for the proposed Quarm specific TargetHoTT packet
+    (opcode 0x426c) which (when implemented) should minimize the need
+    for the silent polling
+  - No longer draws ToTT or HitBy when there isn't a target name
+  - Colors the text if the mob is out of anim packet update range (135)
+
+* Updated `/mystats` to show mod2 stats as part of combat lines
+  - Supports Quarm specific POP-style mod2 item stats in spare item struct bytes
+  - Other servers (non-Quarm) set these to zero so no effect
+  - Add a mod2 totals section to /mystats (equipped items, ammo skipped,
+    raw sums before server caps). Printed only when non-zero.
+  - Add mod2 Avoidance to "Avoidance (with AAs)" and mod2 Accuracy to
+    "To Hit", flat after the drunk derating, matching the server.
+    AC (display) and Display ATK are unchanged.
+
+* Named pipe updates
+  - Send raid and group appearance (race, gender, worn equip, etc) in `/pipeverbose` mode
+
+  - Add new command `/pipespells all|detrimental|off` which sets the mode
+    of piping out spell actions (defaults to off)
+    - Adds a spell message (type 9) for each spell action packet, carrying the
+      spell id, source and target spawn ids and names, and the success flag.
+
+* Added `/pipeconsider` option that automatically triggers a consider request
+  any time the target changes with the responses swallowed to not clutter the chat
+  - Routes the consider reply packet to the Pipe with spawn id and name for
+    easier NPC matching
+  - Output values run from from 1 (ally) to 9 (scowls).
+
+
+## [1.5.1] - 2026/11/22
+ * Two-line code change to fix a potential crash in the TryParse error chat output
+
+## [1.5.0] - 2026/11/18
 
 ### New features
 
@@ -21,6 +65,7 @@ Summarizes notable changes to Zeal
   - There is still the 5 song limit (gem songs and item songs)
   - See repo readme for usage
   - Implemented new client/server handshaking for item clickies
+  - Added a check to ensure the bag type is valid before accessing for clickies
 
 * Nameplate updates
   - Added another optional nameplate bar (like hp, mana, stamina) that shows
@@ -31,6 +76,15 @@ Summarizes notable changes to Zeal
       the bar may clear early
     - `/nameplate castbars [on|off]` or Zeal nameplate tab checkbox
     - `/nameplate castbarsplayers [on|off` or nameplate tab checkbox
+  - Added /tag persist [on|off] to enable optional tag persistence across game sessions (saves every 3 mins)
+  - Added NPC/PC corpse tagging support (tags added pre-corpse are wiped at death)
+  - Added a name check in addition to spawn ids to filter out spawn id collisions when a player is in another zone
+
+* Added new /spellid [on|off] that adds a "Spell ID: " line to spell info windows
+
+* Increase exp/hour caps from 600% to 999% and max AA sanity check to 1000 total points
+  - The previous sanity check was 500 which has been reached by some PoP players
+    blocking AA exp/hour updates
 
 * Added the following new UI EQTypes (requires UI skin updates to display)
   - EQType 87: Target distance. Blank if no target or > 250.
@@ -61,6 +115,7 @@ Summarizes notable changes to Zeal
   - Export target texture, gender and size, and target equipment material type
   - Export a death event with the spawnid and killer's name
   - Export the item id and name shown in an item display window when opened
+  - Export the position of the player's pet
   - Fix incorrect pipe delay status print
 
 * Updated a few rng/mag spell categories used by right click spellset selection
@@ -69,6 +124,8 @@ Summarizes notable changes to Zeal
   - Blade of Walnan, Fist of Ixiblat, and Blade of the Kedge moved to Summon Weapon
 
 * Patched the client to not truncate social names on reload to 8 characters (now 15-char limit)
+
+* Fixed `/mystats` to properly cap worn item ATK at 250 even when avatar isn't active
 
 
 ## [1.4.8] - 2026/10/01
